@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>102帅气照</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#10B981',
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .transition-transform-opacity {
+                transition-property: transform, opacity;
+            }
+        }
+    </style>
+    
+    <style>
+        /* 基础动画定义 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .scale-in {
+            animation: scaleIn 0.3s ease-in-out;
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-dark font-sans">
+    <!-- 顶部导航栏 -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm shadow-sm transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-primary flex items-center">
+                <i class="fa fa-image mr-3 text-secondary"></i>
+                <span>102帅气照</span>
+            </h1>
+            
+            <button id="mobileMenuBtn" class="md:hidden text-dark hover:text-primary transition-colors">
+                <i class="fa fa-bars text-2xl"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobileMenu" class="md:hidden hidden bg-white border-t border-gray-100 shadow-md">
+            <div class="container mx-auto px-4 py-3">
+                <div id="mobileNamesList" class="grid grid-cols-2 gap-2"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- 介绍区域 -->
+        <section class="text-center mb-12 fade-in">
+            <h2 class="text-[clamp(1.2rem,2vw,1.8rem)] font-semibold mb-4 text-gray-700">102宿舍的帅气瞬间</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">点击下方的人名，即可查看该人物的所有照片。我们还准备了特别的合照集，记录我们共同的回忆。</p>
+        </section>
+        
+        <!-- 桌面端人名列表 -->
+        <section class="hidden md:block mb-10 fade-in" style="animation-delay: 0.1s">
+            <div id="desktopNamesList" class="flex flex-wrap justify-center gap-3 md:gap-4">
+                <!-- 人名按钮会通过JS动态生成 -->
+            </div>
+        </section>
+        
+        <!-- 选中的人物标题 -->
+        <section class="mb-8 text-center fade-in" style="animation-delay: 0.2s">
+            <h2 id="selectedPersonName" class="text-[clamp(1.3rem,2.5vw,2rem)] font-bold text-gray-800">请选择一个人物</h2>
+            <div class="w-24 h-1 bg-primary mx-auto mt-2 rounded-full"></div>
+        </section>
+        
+        <!-- 图片展示区域 -->
+        <section class="mb-16">
+            <div id="photosContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- 图片会通过JS动态生成 -->
+                <div class="col-span-full text-center py-16 text-gray-500">
+                    <i class="fa fa-picture-o text-5xl mb-4 opacity-30"></i>
+                    <p>选择人物后将显示图片</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 合照集区域 -->
+        <section class="mb-16">
+            <h2 class="text-center text-[clamp(1.3rem,2.5vw,2rem)] font-bold text-gray-800 mb-8">102合照集</h2>
+            <div id="groupPhotosContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 合照会通过JS动态生成 -->
+            </div>
+        </section>
+        
+        <!-- 使用说明区域 -->
+        <section class="bg-white rounded-xl shadow-lg p-6 md:p-8 mb-16 fade-in" style="animation-delay: 0.3s">
+            <h3 class="text-xl font-semibold mb-4 text-gray-800 flex items-center">
+                <i class="fa fa-info-circle text-primary mr-2"></i>使用说明
+            </h3>
+            <ul class="space-y-3 text-gray-600">
+                <li class="flex items-start">
+                    <i class="fa fa-check-circle text-secondary mt-1 mr-2"></i>
+                    <span>点击上方的人名查看对应的图片</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fa fa-check-circle text-secondary mt-1 mr-2"></i>
+                    <span>下方展示了102宿舍的合照集，记录我们共同的回忆</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fa fa-check-circle text-secondary mt-1 mr-2"></i>
+                    <span>点击图片上的"查看大图"可以查看高清版本</span>
+                </li>
+                <li class="flex items-start">
+                    <i class="fa fa-check-circle text-secondary mt-1 mr-2"></i>
+                    <span>支持手机、平板和电脑等各种设备浏览</span>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">102帅气照 &copy; 2023</p>
+            <p class="text-gray-400 text-sm">记录102宿舍的美好时光</p>
+        </div>
+    </footer>
+
+    <script>
+        // 人物和图片数据 - 已设置本地图片路径，您只需替换实际图片即可
+        const peopleData = [
+            {
+                name: "白浩",
+                photos: [
+                    "images/白浩/1.jpg",  // 白浩第1张照片
+                    "images/白浩/2.jpg",  // 白浩第2张照片
+                    "images/白浩/3.jpg",  // 白浩第3张照片
+                    "images/白浩/4.jpg",  // 白浩第4张照片
+                    "images/白浩/5.jpg",  // 白浩第5张照片
+                    "images/白浩/白1.mp4",
+                    "images/白浩/白2.mp4",
+                    "images/白浩/白3.mp4",
+                    "images/白浩/白4.mp4"
+                ]
+            },
+            {
+                name: "芦鑫",
+                photos: [
+                    "images/芦鑫/1.jpg",  // 芦鑫第1张照片（总第6张）
+                    "images/芦鑫/2.jpg",  // 芦鑫第2张照片（总第7张）
+                    "images/芦鑫/3.jpg",  // 芦鑫第3张照片（总第8张）
+                    "images/芦鑫/4.jpg"  // 芦鑫第4张照片（总第9张）
+                ]
+            },
+            {
+                name: "屈岩",
+                photos: [
+                    "images/屈岩/1.jpg",  // 屈岩第1张照片（总第1张）
+                    "images/屈岩/2.jpg",  // 屈岩第2张照片（总第2张）
+                    "images/屈岩/3.jpg",  // 屈岩第3张照片（总第3张）
+                    "images/屈岩/4.jpg",   // 屈岩第4张照片（总第4张）
+                    "images/屈岩/屈1.mp4"
+                ]
+            },
+            {
+                name: "邹涵宇",
+                photos: [
+                    "images/邹涵宇/1.jpg"  // 邹涵宇第1张照片（总第5张）
+                ]
+            },
+            {
+                name: "肖鹏飞",
+                photos: [
+                    "images/肖鹏飞/1.jpg",  // 肖鹏飞第1张照片（总第6张）
+                    "images/肖鹏飞/2.jpg",  // 肖鹏飞第2张照片（总第7张）
+                    "images/肖鹏飞/3.jpg",  // 肖鹏飞第3张照片（总第8张）
+                    "images/肖鹏飞/4.jpg",   // 肖鹏飞第4张照片（总第9张）
+                    "images/肖鹏飞/肖.mp4"
+                ]
+            },
+            {
+                name: "张子特",
+                photos: [
+                    "images/张子特/1.jpg",  // 张子特第1张照片
+                    "images/张子特/2.jpg",  // 张子特第2张照片
+                    "images/张子特/3.jpg"   // 张子特第3张照片
+                ]
+            },
+            {
+                name: "陈玄",
+                photos: [
+                    "images/陈玄/1.jpg",  // 陈玄第1张照片
+                    "images/陈玄/2.jpg"   // 陈玄第2张照片
+                ]
+            },
+            {
+                name: "宋晓文",
+                photos: [
+                    "images/宋晓文/1.jpg",  // 宋晓文第1张照片
+                    "images/宋晓文/2.jpg",  // 宋晓文第2张照片
+                    "images/宋晓文/3.jpg"   // 宋晓文第3张照片
+                ]
+            },
+            {
+                name: "卞阔",
+                photos: [
+                    "images/卞阔/1.jpg",  // 卞阔第1张照片（总第1张）
+                    "images/卞阔/2.jpg",  // 卞阔第2张照片（总第2张）
+                    "images/卞阔/3.jpg"   // 卞阔第3张照片（总第3张）
+                ]
+            },
+            {
+                name: "李忠达",
+                photos: [
+                    "images/李忠达/1.jpg",  // 李忠达第1张照片（总第4张）
+                    "images/李忠达/2.jpg"   // 李忠达第2张照片（总第5张）
+                ]
+            }
+        ];
+
+        // 合照数据 - 已设置本地图片路径
+        const groupPhotos = [
+            "images/合照/1.jpg",  // 合照第1张
+            "images/合照/2.jpg",  // 合照第2张
+            "images/合照/3.jpg",  // 合照第3张
+            "images/合照/4.jpg",   // 合照第4张（可根据需要增减）
+            "images/合照/5.jpg",
+            "images/合照/卞芦白屈李.mp4", 
+            "images/合照/李卞芦.mp4", 
+            "images/合照/屈白李张.mp4", 
+            "images/合照/屈白李邹.mp4",
+            "images/合照/屈白肖.mp4",
+            "images/合照/屈卞.mp4",
+            "images/合照/屈肖白.mp4",
+        ];
+
+        // DOM元素
+        const desktopNamesList = document.getElementById('desktopNamesList');
+        const mobileNamesList = document.getElementById('mobileNamesList');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const selectedPersonName = document.getElementById('selectedPersonName');
+        const photosContainer = document.getElementById('photosContainer');
+        const groupPhotosContainer = document.getElementById('groupPhotosContainer');
+
+        // 初始化人名列表
+        function initNameLists() {
+            peopleData.forEach(person => {
+                // 创建桌面端按钮
+                const desktopBtn = document.createElement('button');
+                desktopBtn.className = 'px-4 py-2 rounded-full border border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/50';
+                desktopBtn.textContent = person.name;
+                desktopBtn.addEventListener('click', () => showPersonPhotos(person));
+                desktopNamesList.appendChild(desktopBtn);
+                
+                // 创建移动端按钮
+                const mobileBtn = document.createElement('button');
+                mobileBtn.className = 'px-3 py-2 rounded border border-primary text-primary hover:bg-primary hover:text-white transition-all duration-300';
+                mobileBtn.textContent = person.name;
+                mobileBtn.addEventListener('click', () => {
+                    showPersonPhotos(person);
+                    mobileMenu.classList.add('hidden'); // 选择后关闭菜单
+                });
+                mobileNamesList.appendChild(mobileBtn);
+            });
+        }
+
+        // 初始化合照集
+        function initGroupPhotos() {
+            groupPhotos.forEach((photo, index) => {
+                const photoCard = document.createElement('div');
+                photoCard.className = 'bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 scale-in';
+                photoCard.style.animationDelay = `${index * 0.1}s`;
+                
+                photoCard.innerHTML = `
+                    <div class="relative overflow-hidden">
+                        <img src="${photo}" alt="102合照 ${index + 1}" class="w-full h-64 object-cover transition-transform duration-500 hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <button class="bg-white/90 text-dark p-2 rounded-full transform translate-y-4 hover:translate-y-0 transition-all duration-300" onclick="window.open('${photo}', '_blank')">
+                                <i class="fa fa-search-plus"></i> 查看大图
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-3 text-center text-sm text-gray-600">
+                        合照 ${index + 1}
+                    </div>
+                `;
+                
+                groupPhotosContainer.appendChild(photoCard);
+            });
+        }
+
+        // 显示选中人物的照片
+        function showPersonPhotos(person) {
+            // 更新选中的人名
+            selectedPersonName.textContent = person.name;
+            
+            // 清空图片容器
+            photosContainer.innerHTML = '';
+            
+            // 添加图片
+            person.photos.forEach((photo, index) => {
+                const photoCard = document.createElement('div');
+                photoCard.className = 'bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 scale-in';
+                photoCard.style.animationDelay = `${index * 0.1}s`;
+                
+                photoCard.innerHTML = `
+                    <div class="relative overflow-hidden">
+                        <img src="${photo}" alt="${person.name}的照片 ${index + 1}" class="w-full h-64 object-cover transition-transform duration-500 hover:scale-110">
+                        <div class="absolute inset-0 bg-black/20 opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <button class="bg-white/90 text-dark p-2 rounded-full transform translate-y-4 hover:translate-y-0 transition-all duration-300" onclick="window.open('${photo}', '_blank')">
+                                <i class="fa fa-search-plus"></i> 查看大图
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-3 text-center text-sm text-gray-600">
+                        照片 ${index + 1}
+                    </div>
+                `;
+                
+                photosContainer.appendChild(photoCard);
+            });
+            
+            // 滚动到图片区域
+            photosContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 移动端菜单切换
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 页面滚动时改变导航栏样式
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 10) {
+                header.classList.add('py-2', 'shadow');
+                header.classList.remove('py-4');
+            } else {
+                header.classList.add('py-4');
+                header.classList.remove('py-2', 'shadow');
+            }
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initNameLists();
+            initGroupPhotos();
+        });
+    </script>
+</body>
+</html>
+    
